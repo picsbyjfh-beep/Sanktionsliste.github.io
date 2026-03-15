@@ -1,1 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSMD | Sanktionskatalog</title>
+    <style>
+        :root { --lsmd-red: #c0392b; --dark-bg: #121212; --card-bg: #1e1e1e; --text: #e0e0e0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--dark-bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 900px; width: 100%; }
+        h1 { color: var(--lsmd-red); text-align: center; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 30px; }
+        
+        .search-bar { width: 100%; padding: 15px; background: var(--card-bg); border: 1px solid var(--lsmd-red); border-radius: 8px; color: white; font-size: 16px; margin-bottom: 20px; box-sizing: border-box; }
 
+        .category { background: var(--card-bg); margin-bottom: 25px; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+        .category-title { background: var(--lsmd-red); padding: 12px 20px; font-weight: bold; font-size: 1.2em; color: white; }
+        
+        .rule-item { padding: 15px 20px; border-top: 1px solid #333; transition: 0.2s; }
+        .rule-item:hover { background: #252525; }
+        .rule-header { font-weight: bold; color: var(--lsmd-red); margin-bottom: 8px; font-size: 1.1em; }
+        
+        .punishments { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+        .grade { background: #121212; padding: 10px; border-radius: 4px; border-left: 3px solid #555; font-size: 0.9em; }
+        .grade strong { color: #aaa; display: block; margin-bottom: 3px; font-size: 0.8em; text-transform: uppercase; }
+        
+        .highlight { color: #ffcc00; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>LSMD Sanktionskatalog</h1>
+    <p class="subtitle">Offizielle Übersicht der Bußgelder und Strafmaße</p>
+
+    <input type="text" class="search-bar" id="searchInput" placeholder="Nach Paragraph oder Begriff suchen (z.B. §2.2 oder Funk)..." onkeyup="filterRules()">
+
+    <div id="catalog"></div>
+</div>
+
+<script>
+    const rules = [
+        { cat: "1. Zwischenmenschlicher Umgang", items: [
+            { id: "1.1", n: "Respektloses Verhalten", s: ["$60.000 + 15 min Humane Labs | HR-Gespräch", "Kündigung", "Kündigung"] },
+            { id: "1.2", n: "Anweisungen von Ranghöheren", s: ["$70.000 + 30 min Humane Labs | HR-Gespräch", "$90.000 + Strike | 30 min HL", "Kündigung"] },
+            { id: "1.3", n: "Lästern / Üble Nachrede", s: ["$60.000 + 20 min Humane Labs | HR-Gespräch", "$75.000 + Strike", "Kündigung"] },
+            { id: "1.4", n: "Unkollegialität / Inaktivität", s: ["$40.000 + 15 min Humane Labs", "$75.000 + Strike", "Kündigung"] },
+            { id: "1.5", n: "Fragen nach Beförderung", s: ["$20.000", "$50.000", "$80.000"] },
+            { id: "1.6", n: "Mobbing / Diskriminierung / Sex. Belästigung", s: ["Kündigung", "Kündigung", "Kündigung"] }
+        ]},
+        { cat: "2. Dienstvergehen", items: [
+            { id: "2.0", n: "Nicht / Falsch ein- oder ausgetragen", s: ["$30.000 + 10 min Humane Labs", "$40.000 + 30 min Humane Labs", "$75.000 + Strike"] },
+            { id: "2.1", n: "Dienstpflicht missachtet (ohne Abmeldung)", s: ["$50.000 + 10 min Humane Labs", "$80.000 + 15 min Humane Labs", "$100.000 + Strike"] },
+            { id: "2.2", n: "Parken auf dem Pillbox Gelände", s: ["$25.000 + 10 min Humane Labs", "$35.000 + 20 min Humane Labs", "$50.000 + Strike"] },
+            { id: "2.3", n: "Schlagen in der Garage", s: ["$15.000 + 30 min Humane Labs", "$30.000 + 30 min Humane Labs", "$50.000 + Strike"] },
+            { id: "2.4", n: "Schlafen im EMS (falsche Räume)", s: ["$25.000", "$40.000", "$50.000 + Strike"] },
+            { id: "2.5", n: "Türen offen lassen", s: ["$20.000 + 10 min Humane Labs", "$30.000", "$50.000 + 30 min Humane Labs"] },
+            { id: "2.6", n: "Mitnahme von Zivilisten", s: ["$50.000 + 20 min HL | Strike", "$55.000 + 30 min HL | Strike", "$60.000 + 30 min HL | Strike"] },
+            { id: "2.8", n: "Dach-Positionen / Springen vom Dach", s: ["$20.000 + 10 min Humane Labs", "$40.000 + 20 min Humane Labs", "$50.000 + Strike"] },
+            { id: "2.9", n: "Ghetto-Behandlung / 2 Azubis zusammen", s: ["$50.000 + Strike | 10 min HL", "$50.000 + 20 min HL | Strike", "Kündigung"] }
+        ]},
+        { cat: "3. Funk & Leitstelle", items: [
+            { id: "3.1", n: "Nichteinhaltung der Funkdisziplin", s: ["$20.000 + 10 min HL", "$20.000 + 30 min HL", "$20.000 + 60 min HL"] },
+            { id: "3.2", n: "Brüllen im Funk", s: ["$20.000", "$20.000 + 30 min HL", "$20.000 + 60 min HL"] },
+            { id: "3.7", n: "Leitstelle / GS nicht übernommen", s: ["$30.000 + 10 min HL", "$50.000 + 15 min HL", "$60.000 + 60 min HL"] }
+        ]},
+        { cat: "6. Schwerwiegende Vergehen", items: [
+            { id: "6.1", n: "Fehlverhalten (Dienst/Außer Dienst)", s: ["$80.000 + Strike | Kündigung", "$100.000 + Strike | Kündigung", "Kündigung"] },
+            { id: "6.2", n: "Dienstausweis verweigert", s: ["$75.000 + Strike", "Kündigung", "Kündigung"] },
+            { id: "6.6", n: "Tragen von Waffen im Dienst", s: ["2 Strikes", "Kündigung", "Kündigung"] },
+            { id: "6.8", n: "Korruption", s: ["Kündigung + Inhaftierung", "Kündigung + Inhaftierung", "Kündigung + Inhaftierung"] }
+        ]}
+    ];
+
+    function buildCatalog() {
+        const container = document.getElementById('catalog');
+        rules.forEach(category => {
+            let html = `<div class="category">
+                <div class="category-title">${category.cat}</div>`;
+            category.items.forEach(item => {
+                html += `
+                <div class="rule-item" data-search="${item.id} ${item.n}">
+                    <div class="rule-header">§${item.id} - ${item.n}</div>
+                    <div class="punishments">
+                        <div class="grade"><strong>1. Verstoß</strong>${item.s[0]}</div>
+                        <div class="grade"><strong>2. Verstoß</strong>${item.s[1]}</div>
+                        <div class="grade"><strong>3. Verstoß</strong>${item.s[2]}</div>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    function filterRules() {
+        let input = document.getElementById('searchInput').value.toLowerCase();
+        let items = document.getElementsByClassName('rule-item');
+        
+        Array.from(items).forEach(item => {
+            let text = item.getAttribute('data-search').toLowerCase();
+            if (text.includes(input)) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+        });
+
+        // Verstecke Kategorien, wenn sie leer sind
+        let cats = document.getElementsByClassName('category');
+        Array.from(cats).forEach(cat => {
+            let visibleItems = cat.querySelectorAll('.rule-item[style=""]');
+            cat.style.display = visibleItems.length === 0 && input !== "" ? "none" : "";
+        });
+    }
+
+    buildCatalog();
+</script>
+
+</body>
+</html>
